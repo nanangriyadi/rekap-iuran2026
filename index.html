@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rekap Transfer Peserta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper: #E8E5D8;
+    --paper-line: #B7B199;
+    --paper-raised: #F1EEE2;
+    --ink: #202E24;
+    --ink-soft: #55604F;
+    --ink-faint: #8B9182;
+    --stamp: #A13D2C;
+    --stamp-soft: rgba(161,61,44,0.08);
+    --verified: #3F6B4C;
+    --verified-soft: rgba(63,107,76,0.10);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, rgba(183,177,153,0.18) 0px, rgba(183,177,153,0.18) 1px, transparent 1px, transparent 34px);
+  }
+
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:56px 24px 90px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:28px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+
+  .heading-block .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(30px, 4.4vw, 44px);
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+
+  .heading-block p{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    max-width:46ch;
+    line-height:1.55;
+    margin:0;
+  }
+
+  /* Ink stamp: signature element */
+  .stamp{
+    flex:0 0 auto;
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    border:2.5px dashed var(--stamp);
+    color:var(--stamp);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    transform:rotate(-9deg);
+    background:var(--stamp-soft);
+    font-family:'IBM Plex Mono', monospace;
+    padding:10px;
+  }
+  .stamp .stamp-label{
+    font-size:9.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    opacity:0.85;
+  }
+  .stamp .stamp-amount{
+    font-size:16px;
+    font-weight:600;
+    line-height:1.25;
+    margin:5px 0;
+    word-break:break-word;
+  }
+  .stamp .stamp-foot{
+    font-size:8.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    opacity:0.75;
+  }
+
+  /* ---------- Stats strip ---------- */
+  .tally{
+    display:flex;
+    gap:36px;
+    margin:26px 0 30px;
+    flex-wrap:wrap;
+  }
+  .tally-item{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .tally-item .n{
+    font-size:22px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .tally-item .l{
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+
+  .search-tab{
+    position:relative;
+    flex:1 1 280px;
+    max-width:360px;
+  }
+  .search-tab::before{
+    content:"Cari";
+    position:absolute;
+    top:-11px;
+    left:14px;
+    background:var(--paper);
+    padding:0 6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .search-tab input{
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid var(--ink);
+    background:var(--paper-raised);
+    border-radius:3px;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+  }
+  .search-tab input:focus{
+    border-color:var(--stamp);
+    box-shadow:0 0 0 3px var(--stamp-soft);
+  }
+  .search-tab input::placeholder{ color:var(--ink-faint); }
+
+  .updated{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- Table ---------- */
+  .ledger{
+    margin-top:22px;
+    border-top:2px solid var(--ink);
+  }
+
+  .row{
+    display:grid;
+    grid-template-columns: 40px 1.5fr 1fr 1.3fr 0.9fr;
+    gap:14px;
+    align-items:center;
+    padding:15px 4px;
+    border-bottom:1px solid var(--paper-line);
+    opacity:0;
+    animation: rise 0.4s ease forwards;
+  }
+  .row.head{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding-top:10px;
+    padding-bottom:10px;
+    opacity:1;
+    animation:none;
+  }
+  .row.head .no{ opacity:0; }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .row{ animation:none; opacity:1; }
+  }
+
+  .no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+
+  .who .name{
+    font-weight:600;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  .who .mail{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:2px;
+  }
+
+  .when{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border:1px dashed var(--ink-soft);
+    border-radius:3px;
+    color:var(--ink-soft);
+  }
+
+  .amount{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:600;
+    text-align:right;
+    color:var(--verified);
+  }
+
+  .proof a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--stamp);
+    text-decoration:none;
+    border-bottom:1px solid var(--stamp);
+    padding-bottom:1px;
+    white-space:nowrap;
+  }
+  .proof a:hover{ opacity:0.7; }
+  .proof .none{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- States ---------- */
+  .state{
+    padding:60px 10px;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-faint);
+  }
+  .state.error{ color:var(--stamp); }
+
+  footer{
+    margin-top:50px;
+    padding-top:18px;
+    border-top:1px solid var(--paper-line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px){
+    header{ flex-direction:column-reverse; }
+    .stamp{ align-self:flex-start; }
+    .row{
+      grid-template-columns: 1fr;
+      gap:6px;
+      padding:16px 4px;
+    }
+    .row.head{ display:none; }
+    .no{ display:none; }
+    .amount{ text-align:left; }
+    .when{ order:-1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="heading-block">
+      <p class="eyebrow">Buku Kas &middot; Live dari Google Sheet</p>
+      <h1>Rekap Transfer Iuran Peserta</h1>
+      <p>Daftar transfer yang tercatat otomatis dari formulir pendaftaran, per wilayah. Data ditarik langsung dari sheet &mdash; tidak ada entri manual di halaman ini.</p>
+    </div>
+    <div class="stamp">
+      <div class="stamp-label">Total Terkumpul</div>
+      <div class="stamp-amount" id="stampTotal">Rp 0</div>
+      <div class="stamp-foot" id="stampCount">0 transfer</div>
+    </div>
+  </header>
+
+  <div class="tally">
+    <div class="tally-item">
+      <div class="n" id="tallyPeserta">0</div>
+      <div class="l">Peserta</div>
+    </div>
+    <div class="tally-item">
+      <div class="n" id="tallyWilayah">0</div>
+      <div class="l">Wilayah</div>
+    </div>
+    <div class="tally-item">
+      <div class="n" id="tallyVisible">0</div>
+      <div class="l">Ditampilkan</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-tab">
+      <input id="searchInput" type="text" placeholder="Cari nama atau wilayah..." />
+    </div>
+    <div class="updated" id="updatedAt"></div>
+  </div>
+
+  <div class="ledger">
+    <div class="row head">
+      <div class="no">No</div>
+      <div>Peserta</div>
+      <div>Wilayah</div>
+      <div>Waktu &amp; Nominal</div>
+      <div>Bukti</div>
+    </div>
+    <div id="rows"></div>
+    <div id="state" class="state">Memuat data...</div>
+  </div>
+
+  <footer>
+    <span>Sumber: Google Sheet &ldquo;Form_Responses&rdquo;</span>
+    <span id="footCount"></span>
+  </footer>
+
+</div>
+
+<script>
+  // ------------------------------------------------------------
+  // GANTI dengan URL Web App Apps Script kamu (diakhiri /exec)
+  // ------------------------------------------------------------
+  const API_URL = "https://script.google.com/macros/s/AKfycbzqquYlVvqkCfNQaj68CDjGCkmdIemv4tYDrfKk7DKhD2rfWMy0QbHo5Ive2w_RqOa2Qg/exec";
+
+  const rowsEl = document.getElementById('rows');
+  const stateEl = document.getElementById('state');
+  const searchInput = document.getElementById('searchInput');
+
+  let allData = [];
+
+  function formatRupiah(value){
+    const n = Number(String(value).replace(/[^0-9.-]/g, ''));
+    if (isNaN(n)) return String(value || '-');
+    return 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  function numericAmount(value){
+    const n = Number(String(value).replace(/[^0-9.-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatDate(value){
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return String(value || '-');
+    return d.toLocaleString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function maskEmail(value){
+    if (!value || typeof value !== 'string' || !value.includes('@')) return '';
+    const [user, domain] = value.split('@');
+    const visible = user.slice(0, 2);
+    return visible + '***@' + domain;
+  }
+
+  function findKey(obj, candidates){
+    const keys = Object.keys(obj);
+    for (const c of candidates){
+      const hit = keys.find(k => k.toLowerCase().replace(/\s+/g,'') === c.toLowerCase().replace(/\s+/g,''));
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function render(data){
+    rowsEl.innerHTML = '';
+
+    if (!data.length){
+      stateEl.textContent = 'Belum ada transfer yang tercatat.';
+      stateEl.classList.remove('error');
+      stateEl.style.display = 'block';
+      document.getElementById('tallyVisible').textContent = '0';
+      return;
+    }
+
+    stateEl.style.display = 'none';
+
+    data.forEach((item, i) => {
+      const kTime = findKey(item, ['Timestamp']);
+      const kName = findKey(item, ['Nama']);
+      const kEmail = findKey(item, ['EmailAddress', 'Email']);
+      const kWilayah = findKey(item, ['Wialayah', 'Wilayah']);
+      const kNominal = findKey(item, ['NominalTransfer', 'Nominal']);
+      const kBukti = findKey(item, ['BuktiTransfer', 'Bukti']);
+
+      const name = kName ? item[kName] : '-';
+      const email = kEmail ? maskEmail(item[kEmail]) : '';
+      const wilayah = kWilayah ? item[kWilayah] : '-';
+      const nominal = kNominal ? item[kNominal] : 0;
+      const bukti = kBukti ? item[kBukti] : '';
+      const time = kTime ? item[kTime] : '';
+
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.style.animationDelay = (Math.min(i, 20) * 0.02) + 's';
+      row.innerHTML = `
+        <div class="no">${i + 1}</div>
+        <div class="who">
+          <div class="name">${escapeHtml(name)}</div>
+          ${email ? `<div class="mail">${escapeHtml(email)}</div>` : ''}
+        </div>
+        <div><span class="tag">${escapeHtml(String(wilayah || '-'))}</span></div>
+        <div>
+          <div class="when">${formatDate(time)}</div>
+          <div class="amount">${formatRupiah(nominal)}</div>
+        </div>
+        <div class="proof">
+          ${bukti ? `<a href="${escapeAttr(bukti)}" target="_blank" rel="noopener noreferrer">Lihat &nearr;</a>` : '<span class="none">&mdash;</span>'}
+        </div>
+      `;
+      rowsEl.appendChild(row);
+    });
+
+    document.getElementById('tallyVisible').textContent = data.length;
+    document.getElementById('footCount').textContent = data.length + ' baris ditampilkan';
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[s]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
+
+  function applyFilter(){
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q){ render(allData); return; }
+    const filtered = allData.filter(item => {
+      const kName = findKey(item, ['Nama']);
+      const kWilayah = findKey(item, ['Wialayah', 'Wilayah']);
+      const name = (kName ? item[kName] : '').toString().toLowerCase();
+      const wilayah = (kWilayah ? item[kWilayah] : '').toString().toLowerCase();
+      return name.includes(q) || wilayah.includes(q);
+    });
+    render(filtered);
+  }
+
+  function updateHeader(data){
+    const kName = data.length ? findKey(data[0], ['Nama']) : null;
+    const kWilayah = data.length ? findKey(data[0], ['Wialayah', 'Wilayah']) : null;
+    const kNominal = data.length ? findKey(data[0], ['NominalTransfer', 'Nominal']) : null;
+
+    const total = data.reduce((sum, item) => sum + (kNominal ? numericAmount(item[kNominal]) : 0), 0);
+    const wilayahSet = new Set(data.map(item => kWilayah ? item[kWilayah] : '').filter(Boolean));
+
+    document.getElementById('stampTotal').textContent = formatRupiah(total);
+    document.getElementById('stampCount').textContent = data.length + ' transfer';
+    document.getElementById('tallyPeserta').textContent = data.length;
+    document.getElementById('tallyWilayah').textContent = wilayahSet.size;
+    document.getElementById('updatedAt').textContent = 'Dimuat ' + new Date().toLocaleString('id-ID', {
+      day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
+    });
+  }
+
+  async function loadData(){
+    if (!API_URL || API_URL.includes('PASTE_URL')){
+      stateEl.textContent = 'Belum diatur: isi API_URL di index.html dengan URL Web App Apps Script kamu.';
+      stateEl.classList.add('error');
+      return;
+    }
+    try {
+      const res = await fetch(API_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data && data.error) throw new Error(data.error);
+
+      allData = Array.isArray(data) ? data : [];
+      updateHeader(allData);
+      render(allData);
+    } catch (err) {
+      stateEl.textContent = 'Gagal memuat data: ' + err.message;
+      stateEl.classList.add('error');
+      stateEl.style.display = 'block';
+    }
+  }
+
+  searchInput.addEventListener('input', applyFilter);
+  loadData();
+</script>
+
+</body>
+</html>
